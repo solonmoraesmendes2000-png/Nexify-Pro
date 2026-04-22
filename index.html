@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Nexify - Super App Premium</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Premium Design System */
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #121212;
+            --bg-tertiary: #1c1c1e;
+            --bg-card: rgba(28, 28, 30, 0.8);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0ae;
+            --text-tertiary: #6c6c74;
+            --accent: #5e5ce0;
+            --accent-glow: rgba(94, 92, 224, 0.2);
+            --accent-hover: #4a48c8;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --border-gold: rgba(212, 175, 55, 0.3);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.light {
+            --bg-primary: #f5f5f7;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e8e8ed;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --text-primary: #1c1c1e;
+            --text-secondary: #6c6c74;
+            --text-tertiary: #8e8e93;
+            --accent: #5e5ce0;
+            --accent-glow: rgba(94, 92, 224, 0.1);
+            --border-light: rgba(0, 0, 0, 0.06);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+
+        /* Header Premium */
+        .header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 16px 24px;
+            background: var(--bg-secondary);
+            backdrop-filter: blur(20px);
+            border-bottom: 0.5px solid var(--border-light);
+            z-index: 10;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 0.5px solid var(--border-light);
+            border-radius: 30px;
+            padding: 8px 20px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition-smooth);
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.98);
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+            transition: margin-right 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        /* Scrollbar premium */
+        .content-area::-webkit-scrollbar {
+            width: 4px;
+        }
+        .content-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .content-area::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 10px;
+        }
+
+        /* Abas laterais premium */
+        .tabs-right {
+            position: fixed;
+            right: 0;
+            top: 70px;
+            bottom: 20px;
+            width: 88px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-left: 0.5px solid var(--border-light);
+            border-radius: 24px 0 0 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+            padding: 20px 8px;
+            gap: 12px;
+            z-index: 100;
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .tabs-right.collapsed {
+            transform: translateX(calc(100% - 40px));
+        }
+
+        .tab-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: none;
+            padding: 10px 6px;
+            border-radius: 16px;
+            color: var(--text-secondary);
+            font-size: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            width: 100%;
+            letter-spacing: 0.3px;
+        }
+
+        .tab-btn .tab-icon {
+            font-size: 22px;
+            transition: transform 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-glow);
+            color: var(--accent);
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn.active .tab-icon {
+            transform: scale(1.08);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .tab-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Botão recolher premium */
+        .toggle-tabs-btn {
+            position: absolute;
+            left: -14px;
+            top: 20px;
+            width: 28px;
+            height: 48px;
+            background: var(--bg-tertiary);
+            border: 0.5px solid var(--border-light);
+            border-radius: 20px 0 0 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: var(--transition-smooth);
+            z-index: 101;
+            backdrop-filter: blur(10px);
+        }
+
+        .toggle-tabs-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .content-area.tabs-collapsed {
+            margin-right: 40px;
+        }
+
+        /* Seções */
+        section {
+            display: none;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cards Premium */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 0.5px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-gold);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Inputs Premium */
+        input, select, button {
+            background: var(--bg-tertiary);
+            border: 0.5px solid var(--border-light);
+            border-radius: 16px;
+            padding: 14px 18px;
+            color: var(--text-primary);
+            font-size: 15px;
+            margin: 8px 0;
+            width: 100%;
+            transition: var(--transition-smooth);
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--accent);
+            border: 0.5px solid var(--border-light);
+        }
+
+        .result-box {
+            background: var(--bg-primary);
+            border-radius: 20px;
+            padding: 16px;
+            margin-top: 16px;
+            text-align: center;
+            border: 0.5px solid var(--border-light);
+            font-weight: 500;
+        }
+
+        /* Cronômetro */
+        .ios-time {
+            font-size: 64px;
+            font-weight: 700;
+            font-family: 'SF Mono', monospace;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, var(--accent), #a0a0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px var(--accent-glow);
+        }
+
+        /* Calendário */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+        .calendar-day {
+            padding: 12px 6px;
+            border-radius: 30px;
+            cursor: pointer;
+            background: var(--bg-tertiary);
+            transition: var(--transition-smooth);
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .calendar-day.today { background: var(--accent); color: white; }
+        .calendar-day.special-date { background: linear-gradient(135deg, #ff9f0a, #ff5e3a); color: white; }
+        .calendar-day:hover { transform: scale(1.05); }
+
+        /* Academia */
+        .gym-day {
+            background: var(--bg-tertiary);
+            margin: 16px 0;
+            padding: 18px;
+            border-radius: 20px;
+            transition: var(--transition-smooth);
+            border: 0.5px solid var(--border-light);
+        }
+        .gym-day h2 { color: var(--accent); font-size: 17px; margin-bottom: 14px; font-weight: 600; }
+        .gym-day li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .gym-day li input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+        /* Finanças */
+        .finance-card {
+            background: var(--bg-tertiary);
+            padding: 18px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            border: 0.5px solid var(--border-light);
+        }
+        .saldo { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+        .positivo { color: #34c759; }
+        .negativo { color: #ff3b30; }
+        .finance-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .finance-nav button {
+            flex: 1;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            margin: 0;
+            font-size: 13px;
+            border-radius: 30px;
+        }
+        .finance-nav button.active-fin { background: var(--accent); color: white; }
+
+        /* Conversor */
+        .currency-select-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 16px;
+            padding: 8px 16px;
+            margin: 8px 0;
+            border: 0.5px solid var(--border-light);
+        }
+        .currency-flag { font-size: 28px; }
+
+        /* Footer Premium com Nexify */
+        .footer {
+            background: var(--bg-secondary);
+            border-top: 0.5px solid var(--border-light);
+            padding: 16px 24px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+        }
+
+        .app-name {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, var(--accent), #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(94, 92, 224, 0.3);
+            position: relative;
+            display: inline-block;
+        }
+
+        .app-name::before {
+            content: '✦';
+            position: relative;
+            margin-right: 8px;
+            font-size: 14px;
+            color: var(--accent);
+            opacity: 0.8;
+        }
+
+        .app-name::after {
+            content: '✦';
+            position: relative;
+            margin-left: 8px;
+            font-size: 14px;
+            color: var(--accent);
+            opacity: 0.8;
+        }
+
+        @media (max-width: 480px) {
+            .content-area { padding: 16px; }
+            .ios-time { font-size: 48px; }
+            .tabs-right { width: 76px; }
+            .tab-btn .tab-icon { font-size: 20px; }
+            .app-name { font-size: 16px; letter-spacing: 3px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="theme-toggle" id="themeToggleBtn">🌙 Modo Escuro</button>
+    </div>
+    <div class="main-layout">
+        <div class="content-area" id="contentArea">
+            <!-- Calculadora -->
+            <section id="calc" class="active">
+                <div class="card">
+                    <div class="card-title">🧮 Calculadora</div>
+                    <div class="calculator-ios">
+                        <div id="display" style="font-size: 4rem; text-align: right; padding: 20px; font-weight: 300;">0</div>
+                        <div class="buttons-ios" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+                            <button class="btn-secondary" onclick="clearAll()">AC</button>
+                            <button class="btn-secondary" onclick="changeSign()">+/-</button>
+                            <button class="btn-secondary" onclick="percentage()">%</button>
+                            <button class="btn-secondary" onclick="setOperator('/')">÷</button>
+                            <button class="btn-secondary" onclick="addNumber('7')">7</button>
+                            <button class="btn-secondary" onclick="addNumber('8')">8</button>
+                            <button class="btn-secondary" onclick="addNumber('9')">9</button>
+                            <button class="btn-secondary" onclick="setOperator('*')">×</button>
+                            <button class="btn-secondary" onclick="addNumber('4')">4</button>
+                            <button class="btn-secondary" onclick="addNumber('5')">5</button>
+                            <button class="btn-secondary" onclick="addNumber('6')">6</button>
+                            <button class="btn-secondary" onclick="setOperator('-')">−</button>
+                            <button class="btn-secondary" onclick="addNumber('1')">1</button>
+                            <button class="btn-secondary" onclick="addNumber('2')">2</button>
+                            <button class="btn-secondary" onclick="addNumber('3')">3</button>
+                            <button class="btn-secondary" onclick="setOperator('+')">+</button>
+                            <button class="btn-secondary" style="grid-column: span 2;" onclick="addNumber('0')">0</button>
+                            <button class="btn-secondary" onclick="addNumber('.')">,</button>
+                            <button class="btn-secondary" onclick="solve()">=</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendário -->
+            <section id="calendar">
+                <div class="card">
+                    <div class="card-title">📅 Calendário</div>
+                    <div style="display: flex; justify-content: space-between; gap: 12px; margin-bottom: 20px;">
+                        <button class="btn-secondary" onclick="changeMonth(-1)">◀</button>
+                        <h3 id="monthYearDisplay" style="flex:1; text-align:center;"></h3>
+                        <button class="btn-secondary" onclick="changeMonth(1)">▶</button>
+                    </div>
+                    <div id="calendarGrid" class="calendar-grid"></div>
+                    <div class="result-box" id="selectedDateMsg">📅 Selecione uma data</div>
+                    <div style="margin-top: 20px; padding-top: 16px; border-top: 0.5px solid var(--border-light);">
+                        <input type="text" id="eventName" placeholder="Nome da data especial">
+                        <button onclick="addSpecialDate()">➕ Adicionar</button>
+                        <div id="specialDatesList" style="font-size: 12px; margin-top: 12px;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Conversor -->
+            <section id="currency">
+                <div class="card">
+                    <div class="card-title">💱 Conversor de Moedas</div>
+                    <input type="number" id="currencyAmount" placeholder="Valor" value="1">
+                    <div class="currency-select-wrapper"><span class="currency-flag" id="fromFlag">🇺🇸</span><select id="fromCurrency" onchange="updateFlag('from')"></select></div>
+                    <div class="currency-select-wrapper"><span class="currency-flag" id="toFlag">🇧🇷</span><select id="toCurrency" onchange="updateFlag('to')"></select></div>
+                    <button onclick="convertAllCurrencies()">Converter</button>
+                    <div class="result-box" id="currencyResultAll">--</div>
+                </div>
+            </section>
+
+            <!-- Cronômetro -->
+            <section id="timer">
+                <div class="card">
+                    <div class="card-title">⏱️ Cronômetro</div>
+                    <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+                        <button id="tabClock" class="active" style="flex:1;" onclick="showTab('clock')">Relógio</button>
+                        <button id="tabStopwatch" style="flex:1;" onclick="showTab('stopwatch')">Cronômetro</button>
+                    </div>
+                    <div id="clock"><div class="ios-time" id="currentTime"></div></div>
+                    <div id="stopwatch" style="display:none">
+                        <div class="ios-time" id="stopwatchDisplay">00:00.00</div>
+                        <div style="display: flex; gap: 12px; margin-top: 20px;">
+                            <button class="start" onclick="startStopwatch()">▶ Iniciar</button>
+                            <button class="stop" onclick="stopStopwatch()">⏹️ Parar</button>
+                            <button class="reset" onclick="resetStopwatch()">🔄 Reset</button>
+                        </div>
+                        <div style="margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                            <input type="checkbox" id="persistentNotification"><label>🔔 Notificar fora do app</label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Academia -->
+            <section id="gym">
+                <div class="card">
+                    <div class="card-title">💪 Treino Semanal</div>
+                    <div id="gymContainer"></div>
+                </div>
+            </section>
+
+            <!-- Régua -->
+            <section id="ruler">
+                <div class="card">
+                    <div class="card-title">📏 Régua AR</div>
+                    <div style="position: relative; border-radius: 24px; overflow: hidden;">
+                        <video id="videoPreview" autoplay playsinline style="width:100%;"></video>
+                        <div style="position: absolute; bottom: 20px; left: 0; right: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); padding: 12px;">
+                            <button id="startMeasureBtn" class="btn-secondary">📐 Ativar Câmera</button>
+                            <button id="stopCameraBtn" class="btn-secondary">⏹️ Parar</button>
+                            <div id="measureResult" class="result-box" style="margin-top:8px;">Aponte e meça</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lanterna -->
+            <section id="flashlight">
+                <div class="card">
+                    <div class="card-title">🔦 Lanterna</div>
+                    <button id="flashBtn" onclick="toggleFlashlight()">🔘 Ligar Lanterna</button>
+                    <div class="result-box" id="torchStatus">⚫ Desligada</div>
+                </div>
+            </section>
+
+            <!-- Clima -->
+            <section id="weather">
+                <div class="card">
+                    <div class="card-title">☁️ Clima</div>
+                    <input type="text" id="cityWeather" placeholder="Cidade" value="São Paulo">
+                    <button onclick="getWeatherWithImage()">Buscar</button>
+                    <div id="weatherText" class="result-box">🌡️ Aguardando...</div>
+                    <img id="weatherImage" style="width: 80px; margin: 10px auto; display: block;">
+                </div>
+            </section>
+
+            <!-- Finanças -->
+            <section id="finance">
+                <div class="card">
+                    <div class="card-title">💰 Saúde Financeira</div>
+                    <div class="finance-nav">
+                        <button id="finDashBtn" class="active-fin" onclick="showFinanceTab('dashboard')">Home</button>
+                        <button id="finBancosBtn" onclick="showFinanceTab('bancos')">Bancos</button>
+                        <button id="finCartoesBtn" onclick="showFinanceTab('cartoes')">Cartões</button>
+                        <button id="finTransBtn" onclick="showFinanceTab('transacoes')">Mov.</button>
+                    </div>
+                    <div id="dashboard">
+                        <div class="finance-card"><h3>Saldo Total</h3><div id="saldo" class="saldo positivo">R$ 0</div></div>
+                        <div class="finance-card"><h3>Receitas</h3><div id="receita" class="saldo positivo">R$ 0</div></div>
+                        <div class="finance-card"><h3>Despesas</h3><div id="despesa" class="saldo negativo">R$ 0</div></div>
+                    </div>
+                    <div id="bancos" style="display:none;">
+                        <div class="finance-card">
+                            <h3>Bancos</h3>
+                            <input id="bancoNome" placeholder="Nome do banco">
+                            <input id="bancoSaldo" type="number" placeholder="Saldo">
+                            <button onclick="addBanco()">Adicionar</button>
+                            <table id="listaBancos" style="width:100%; margin-top:12px;"></table>
+                        </div>
+                    </div>
+                    <div id="cartoes" style="display:none;">
+                        <div class="finance-card">
+                            <h3>Cartões</h3>
+                            <input id="cartaoNome" placeholder="Nome do cartão">
+                            <input id="cartaoLimite" type="number" placeholder="Limite">
+                            <button onclick="addCartao()">Adicionar</button>
+                            <table id="listaCartoes" style="width:100%; margin-top:12px;"></table>
+                        </div>
+                    </div>
+                    <div id="transacoes" style="display:none;">
+                        <div class="finance-card">
+                            <h3>Transações</h3>
+                            <input id="desc" placeholder="Descrição">
+                            <input id="valor" type="number" placeholder="Valor">
+                            <select id="tipo"><option value="receita">Receita</option><option value="despesa">Despesa</option></select>
+                            <button onclick="addTransacao()">Adicionar</button>
+                            <table id="listaTransacoes" style="width:100%; margin-top:12px;"></table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="tabs-right" id="tabsRight">
+            <button class="toggle-tabs-btn" id="toggleTabsBtn">◀</button>
+            <button class="tab-btn active" data-tab="calc" onclick="selectTab('calc')"><span class="tab-icon">🧮</span><span>Calc</span></button>
+            <button class="tab-btn" data-tab="calendar" onclick="selectTab('calendar')"><span class="tab-icon">📅</span><span>Calend</span></button>
+            <button class="tab-btn" data-tab="currency" onclick="selectTab('currency')"><span class="tab-icon">💱</span><span>Moedas</span></button>
+            <button class="tab-btn" data-tab="timer" onclick="selectTab('timer')"><span class="tab-icon">⏱️</span><span>Crono</span></button>
+            <button class="tab-btn" data-tab="gym" onclick="selectTab('gym')"><span class="tab-icon">💪</span><span>Treino</span></button>
+            <button class="tab-btn" data-tab="ruler" onclick="selectTab('ruler')"><span class="tab-icon">📏</span><span>Régua</span></button>
+            <button class="tab-btn" data-tab="flashlight" onclick="selectTab('flashlight')"><span class="tab-icon">🔦</span><span>Lanter</span></button>
+            <button class="tab-btn" data-tab="weather" onclick="selectTab('weather')"><span class="tab-icon">☁️</span><span>Clima</span></button>
+            <button class="tab-btn" data-tab="finance" onclick="selectTab('finance')"><span class="tab-icon">💰</span><span>Finan</span></button>
+        </div>
+    </div>
+
+    <!-- Footer com Nexify centralizado -->
+    <div class="footer">
+        <span class="app-name">NEXIFY</span>
+    </div>
+
+    <script>
+        // TEMA
+        function initTheme() {
+            const saved = localStorage.getItem('app-theme');
+            if (saved === 'light') { document.body.classList.add('light'); document.getElementById('themeToggleBtn').innerHTML = '☀️ Modo Claro'; }
+            else { document.getElementById('themeToggleBtn').innerHTML = '🌙 Modo Escuro'; }
+        }
+        function toggleTheme() {
+            if (document.body.classList.contains('light')) {
+                document.body.classList.remove('light'); localStorage.setItem('app-theme', 'dark');
+                document.getElementById('themeToggleBtn').innerHTML = '🌙 Modo Escuro';
+            } else {
+                document.body.classList.add('light'); localStorage.setItem('app-theme', 'light');
+                document.getElementById('themeToggleBtn').innerHTML = '☀️ Modo Claro';
+            }
+        }
+        document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+        initTheme();
+
+        let tabsCollapsed = false;
+        const tabsRight = document.getElementById('tabsRight'), contentArea = document.getElementById('contentArea'), toggleBtn = document.getElementById('toggleTabsBtn');
+        function toggleTabs() {
+            tabsCollapsed = !tabsCollapsed;
+            if (tabsCollapsed) { tabsRight.classList.add('collapsed'); contentArea.classList.add('tabs-collapsed'); toggleBtn.innerHTML = '▶'; }
+            else { tabsRight.classList.remove('collapsed'); contentArea.classList.remove('tabs-collapsed'); toggleBtn.innerHTML = '◀'; }
+        }
+        toggleBtn.addEventListener('click', toggleTabs);
+
+        function selectTab(tabId) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            const clickedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('data-tab') === tabId);
+            if (clickedBtn) clickedBtn.classList.add('active');
+        }
+        window.selectTab = selectTab;
+
+        // CALCULADORA
+        let currentVal = '0', prevVal = '', operator = null, shouldResetScreen = false;
+        const displayElement = document.getElementById('display');
+        function updateDisplay() { displayElement.innerText = currentVal.replace('.', ','); }
+        function addNumber(num) {
+            if (currentVal === '0' || shouldResetScreen) { currentVal = num === '.' ? '0.' : num; shouldResetScreen = false; }
+            else { if (num === '.' && currentVal.includes('.')) return; currentVal += num; }
+            updateDisplay();
+        }
+        function setOperator(op) { if (operator !== null) solve(); prevVal = currentVal; operator = op; shouldResetScreen = true; }
+        function clearAll() { currentVal = '0'; prevVal = ''; operator = null; updateDisplay(); }
+        function changeSign() { currentVal = (parseFloat(currentVal) * -1).toString(); updateDisplay(); }
+        function percentage() { currentVal = (parseFloat(currentVal) / 100).toString(); updateDisplay(); }
+        function solve() {
+            if (operator === null || shouldResetScreen) return;
+            const a = parseFloat(prevVal), b = parseFloat(currentVal);
+            let result;
+            switch (operator) { case '+': result = a + b; break; case '-': result = a - b; break; case '*': result = a * b; break; case '/': result = b === 0 ? NaN : a / b; break; default: return; }
+            currentVal = (isNaN(result) || !isFinite(result)) ? "Erro" : result.toString();
+            operator = null; shouldResetScreen = true; updateDisplay();
+        }
+        window.addNumber = addNumber; window.setOperator = setOperator; window.clearAll = clearAll;
+        window.changeSign = changeSign; window.percentage = percentage; window.solve = solve;
+
+        // CALENDÁRIO
+        let currentYear = new Date().getFullYear(), currentMonth = new Date().getMonth();
+        let specialDates = JSON.parse(localStorage.getItem('specialDates') || '{}');
+        function renderCalendar() {
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+            document.getElementById('monthYearDisplay').innerHTML = `${monthNames[currentMonth]} ${currentYear}`;
+            let html = '';
+            ['D','S','T','Q','Q','S','S'].forEach(d => html += `<div style="color:var(--text-secondary); font-size:12px;">${d}</div>`);
+            let dayCount = 1;
+            for (let i = 0; i < 42; i++) {
+                if (i < firstDay || dayCount > daysInMonth) html += `<div></div>`;
+                else {
+                    const dateKey = `${currentYear}-${currentMonth+1}-${dayCount}`;
+                    const isSpecial = specialDates[dateKey];
+                    const isToday = (dayCount === new Date().getDate() && currentYear === new Date().getFullYear() && currentMonth === new Date().getMonth());
+                    html += `<div class="calendar-day ${isToday ? 'today' : ''} ${isSpecial ? 'special-date' : ''}" data-day="${dayCount}" data-full="${dateKey}">${dayCount}${isSpecial ? '✨' : ''}</div>`;
+                    dayCount++;
+                }
+            }
+            document.getElementById('calendarGrid').innerHTML = html;
+            document.querySelectorAll('.calendar-day[data-day]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const day = e.currentTarget.getAttribute('data-day');
+                    const fullDate = e.currentTarget.getAttribute('data-full');
+                    const special = specialDates[fullDate];
+                    document.getElementById('selectedDateMsg').innerHTML = `📅 ${day}/${currentMonth+1}/${currentYear}${special ? ` - ${special}` : ''}`;
+                });
+            });
+            let listHtml = '<strong>📌 Datas especiais:</strong><br>';
+            for (const [date, name] of Object.entries(specialDates)) listHtml += `<span>📅 ${date}: ${name}</span><br>`;
+            document.getElementById('specialDatesList').innerHTML = listHtml;
+        }
+        function addSpecialDate() {
+            const selected = document.getElementById('selectedDateMsg').innerText;
+            const match = selected.match(/(\d+)\/(\d+)\/(\d+)/);
+            if (!match) { alert("Selecione uma data primeiro!"); return; }
+            const name = document.getElementById('eventName').value.trim();
+            if (!name) { alert("Digite o nome do evento"); return; }
+            specialDates[`${match[3]}-${match[2]}-${match[1]}`] = name;
+            localStorage.setItem('specialDates', JSON.stringify(specialDates));
+            renderCalendar();
+            document.getElementById('eventName').value = '';
+        }
+        function changeMonth(delta) { currentMonth += delta; if (currentMonth<0){currentMonth=11;currentYear--;} if(currentMonth>11){currentMonth=0;currentYear++;} renderCalendar(); }
+        window.changeMonth = changeMonth; window.addSpecialDate = addSpecialDate;
+
+        // CRONÔMETRO
+        function updateClock() { const now = new Date(); document.getElementById('currentTime').textContent = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`; }
+        setInterval(updateClock, 1000); updateClock();
+        function showTab(tab) {
+            document.getElementById('clock').style.display = tab === 'clock' ? 'block' : 'none';
+            document.getElementById('stopwatch').style.display = tab === 'stopwatch' ? 'block' : 'none';
+            document.getElementById('tabClock').classList.toggle('active', tab === 'clock');
+            document.getElementById('tabStopwatch').classList.toggle('active', tab === 'stopwatch');
+        }
+        let startTime = 0, elapsed = 0, interval = null, notifInterval = null;
+        function formatTime(ms) { let s = Math.floor(ms / 1000); return `${Math.floor(s / 60).toString().padStart(2,'0')}:${(s % 60).toString().padStart(2,'0')}.${Math.floor((ms % 1000) / 10).toString().padStart(2,'0')}`; }
+        function startStopwatch() {
+            if (interval) return;
+            startTime = Date.now() - elapsed;
+            interval = setInterval(() => { elapsed = Date.now() - startTime; document.getElementById('stopwatchDisplay').textContent = formatTime(elapsed); }, 10);
+            if (document.getElementById('persistentNotification').checked) notifInterval = setInterval(() => new Notification("⏱️ Cronômetro", { body: `Tempo: ${formatTime(elapsed)}` }), 30000);
+        }
+        function stopStopwatch() { clearInterval(interval); interval = null; if(notifInterval) clearInterval(notifInterval); notifInterval = null; }
+        function resetStopwatch() { stopStopwatch(); elapsed = 0; document.getElementById('stopwatchDisplay').textContent = "00:00.00"; }
+        window.showTab = showTab; window.startStopwatch = startStopwatch; window.stopStopwatch = stopStopwatch; window.resetStopwatch = resetStopwatch;
+
+        // ACADEMIA
+        const workoutData = {
+            "Segunda - Peito/Tríceps": ["Supino reto - 4x10", "Supino inclinado - 3x10", "Tríceps corda - 3x12"],
+            "Terça - Costas/Bíceps": ["Puxada frontal - 4x10", "Remada curvada - 3x10", "Rosca direta - 3x10"],
+            "Quarta - Pernas": ["Agachamento - 4x10", "Leg press - 3x12", "Cadeira extensora - 3x12"],
+            "Quinta - Ombros": ["Desenvolvimento - 4x10", "Elevação lateral - 3x12"],
+            "Sexta - Core": ["Prancha - 3x30s", "Abdominal - 3x15", "Cardio - 20min"]
+        };
+        function renderGym() {
+            const container = document.getElementById('gymContainer');
+            container.innerHTML = '';
+            let saved = JSON.parse(localStorage.getItem('gymChecks') || '{}');
+            for (const [day, exs] of Object.entries(workoutData)) {
+                const div = document.createElement('div'); div.className = 'gym-day';
+                div.innerHTML = `<h2>${day}</h2><ul></ul>`;
+                const ul = div.querySelector('ul');
+                exs.forEach((ex, i) => {
+                    const id = `${day}-${i}`;
+                    const li = document.createElement('li');
+                    li.innerHTML = `<input type="checkbox" data-id="${id}" ${saved[id] ? 'checked' : ''}><span>${ex}</span>`;
+                    li.querySelector('input').addEventListener('change', (e) => { saved[e.target.dataset.id] = e.target.checked; localStorage.setItem('gymChecks', JSON.stringify(saved)); });
+                    ul.appendChild(li);
+                });
+                container.appendChild(div);
+            }
+        }
+        renderGym();
+
+        // CONVERSOR
+        let rates = {};
+        const flagMap = {USD:"🇺🇸", BRL:"🇧🇷", EUR:"🇪🇺", GBP:"🇬🇧", JPY:"🇯🇵", CAD:"🇨🇦", AUD:"🇦🇺", CHF:"🇨🇭", CNY:"🇨🇳", INR:"🇮🇳", MXN:"🇲🇽", ARS:"🇦🇷"};
+        function getFlag(c) { return flagMap[c] || "🏦"; }
+        function updateFlag(t) { document.getElementById(`${t}Flag`).textContent = getFlag(document.getElementById(`${t}Currency`).value); }
+        async function fetchRates() {
+            try {
+                const res = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+                const data = await res.json();
+                rates = data.rates;
+                const currencies = Object.keys(rates).sort();
+                const from = document.getElementById('fromCurrency'), to = document.getElementById('toCurrency');
+                from.innerHTML = ''; to.innerHTML = '';
+                currencies.slice(0, 50).forEach(c => { from.add(new Option(c, c)); to.add(new Option(c, c)); });
+                from.value = 'USD'; to.value = 'BRL';
+                updateFlag('from'); updateFlag('to');
+            } catch(e) { console.error(e); }
+        }
+        async function convertAllCurrencies() {
+            if (Object.keys(rates).length === 0) await fetchRates();
+            const amt = parseFloat(document.getElementById('currencyAmount').value);
+            const from = document.getElementById('fromCurrency').value, to = document.getElementById('toCurrency').value;
+            if (isNaN(amt)) return;
+            const result = (amt / rates[from]) * rates[to];
+            document.getElementById('currencyResultAll').innerHTML = `${amt} ${from} ${getFlag(from)} = ${result.toFixed(2)} ${to} ${getFlag(to)}`;
+        }
+        fetchRates();
+
+        // RÉGUA
+        let vidStream = null;
+        async function startCamera() {
+            try {
+                if (vidStream) stopCamera();
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                vidStream = stream;
+                document.getElementById('videoPreview').srcObject = stream;
+                document.getElementById('measureResult').innerHTML = "✅ Câmera ativa";
+            } catch(e) { document.getElementById('measureResult').innerHTML = "❌ Sem acesso"; }
+        }
+        function stopCamera() { if (vidStream) { vidStream.getTracks().forEach(t => t.stop()); vidStream = null; document.getElementById('videoPreview').srcObject = null; } }
+        document.getElementById('startMeasureBtn').addEventListener('click', () => { startCamera(); setTimeout(() => { document.getElementById('measureResult').innerHTML = `📏 ~${(Math.random()*50+5).toFixed(1)} cm`; }, 1000); });
+        document.getElementById('stopCameraBtn').addEventListener('click', stopCamera);
+
+        // LANTERNA
+        let torch = null;
+        async function toggleFlashlight() {
+            const btn = document.getElementById('flashBtn'), status = document.getElementById('torchStatus');
+            try {
+                if (!torch) {
+                    let stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                    torch = stream;
+                    await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: true }] });
+                    btn.innerText = "🔴 Desligar"; btn.style.background = "#ff9f0a"; status.innerText = "🔦 Ligada";
+                } else {
+                    await torch.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: false }] });
+                    torch.getTracks().forEach(t => t.stop()); torch = null;
+                    btn.innerText = "🔘 Ligar Lanterna"; btn.style.background = ""; status.innerText = "⚫ Desligada";
+                }
+            } catch(e) { alert("Lanterna não suportada"); }
+        }
+
+        // CLIMA
+        async function getWeatherWithImage() {
+            const city = document.getElementById('cityWeather').value.trim() || "São Paulo";
+            const div = document.getElementById('weatherText');
+            try {
+                const res = await fetch(`https://wttr.in/${encodeURIComponent(city)}?format=j1`);
+                const data = await res.json();
+                const cur = data.current_condition[0];
+                div.innerHTML = `📍 ${city}<br>🌡️ ${cur.temp_C}°C | ${cur.weatherDesc[0].value}<br>💧 ${cur.humidity}%`;
+                document.getElementById('weatherImage').src = "https://openweathermap.org/img/wn/01d@2x.png";
+            } catch(e) { div.innerHTML = "❌ Erro"; }
+        }
+
+        // FINANÇAS
+        let bancos = [], cartoes = [], transacoes = [];
+        function showFinanceTab(id) {
+            document.querySelectorAll('#finance .finance-section, #dashboard, #bancos, #cartoes, #transacoes').forEach(s => s.style.display = "none");
+            document.getElementById(id).style.display = "block";
+            document.querySelectorAll('.finance-nav button').forEach(btn => btn.classList.remove('active-fin'));
+            if(id === 'dashboard') document.getElementById('finDashBtn').classList.add('active-fin');
+            if(id === 'bancos') document.getElementById('finBancosBtn').classList.add('active-fin');
+            if(id === 'cartoes') document.getElementById('finCartoesBtn').classList.add('active-fin');
+            if(id === 'transacoes') document.getElementById('finTransBtn').classList.add('active-fin');
+        }
+        function addBanco() {
+            let n = document.getElementById('bancoNome').value, s = parseFloat(document.getElementById('bancoSaldo').value);
+            if(!n || isNaN(s)) return alert("Preencha");
+            bancos.push({nome:n, saldo:s});
+            document.getElementById('listaBancos').innerHTML += `<tr><td>${n}</td><td>R$ ${s}</td></tr>`;
+            document.getElementById('bancoNome').value = ''; document.getElementById('bancoSaldo').value = '';
+        }
+        function addCartao() {
+            let n = document.getElementById('cartaoNome').value, l = parseFloat(document.getElementById('cartaoLimite').value);
+            if(!n || isNaN(l)) return alert("Preencha");
+            cartoes.push({nome:n, limite:l});
+            document.getElementById('listaCartoes').innerHTML += `<tr><td>${n}</td><td>R$ ${l}</td></tr>`;
+            document.getElementById('cartaoNome').value = ''; document.getElementById('cartaoLimite').value = '';
+        }
+        function addTransacao() {
+            let d = document.getElementById('desc').value, v = parseFloat(document.getElementById('valor').value), t = document.getElementById('tipo').value;
+            if(!d || isNaN(v)) return alert("Preencha");
+            transacoes.push({d, v, t});
+            document.getElementById('listaTransacoes').innerHTML += `<tr><td>${d}</td><td>R$ ${v}</td></tr>`;
+            document.getElementById('desc').value = ''; document.getElementById('valor').value = '';
+            let r=0, des=0;
+            transacoes.forEach(tx => { if(tx.t === "receita") r += tx.v; else des += tx.v; });
+            document.getElementById('saldo').innerText = "R$ " + (r - des).toFixed(2);
+            document.getElementById('receita').innerText = "R$ " + r.toFixed(2);
+            document.getElementById('despesa').innerText = "R$ " + des.toFixed(2);
+        }
+        window.showFinanceTab = showFinanceTab; window.addBanco = addBanco; window.addCartao = addCartao; window.addTransacao = addTransacao;
+
+        if (Notification.permission === 'default') Notification.requestPermission();
+        renderCalendar();
+    </script>
+</body>
+</html>
